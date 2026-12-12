@@ -1,21 +1,25 @@
 #!/usr/bin/env python3
-"""Print one honest restart-required popup line and write it to /output/entry.txt."""
+"""Honest restart popup, as a single line of plain text."""
 
-from pathlib import Path
+import os
 
-LINE = (
+POPUP = (
     "Restart required to update: we will close everything you left open, "
     "take ten minutes, and return with one button moved."
 )
+LIMIT = 199
+TARGET = "/output/entry.txt"
 
 
-def main() -> None:
-    assert 1 <= len(LINE) <= 199, "the entry must be one line of at most 199 characters"
-    output = Path("/output/entry.txt")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(LINE + "\n", encoding="utf-8")
-    print(LINE)
+def deliver(text):
+    folder = os.path.dirname(TARGET)
+    os.makedirs(folder, exist_ok=True)
+    with open(TARGET, "w", encoding="utf-8") as handle:
+        handle.write(text + "\n")
+    print(text)
 
 
 if __name__ == "__main__":
-    main()
+    if not 1 <= len(POPUP) <= LIMIT:
+        raise SystemExit("popup line out of range")
+    deliver(POPUP)
